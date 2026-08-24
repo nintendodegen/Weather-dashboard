@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        /* HEADER */
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #60a5fa;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            width: 260px;
+            padding: 13px 16px;
+            border: none;
+            outline: none;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        .search-box button {
+            padding: 13px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #3b82f6;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .search-box button:hover {
+            background: #2563eb;
+        }
+
+        /* MAIN WEATHER */
+
+        .main-weather {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 25px;
+        }
+
+        .location {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .date {
+            color: #cbd5e1;
+            margin-bottom: 25px;
+        }
+
+        .temperature {
+            font-size: 75px;
+            font-weight: bold;
+        }
+
+        .condition {
+            font-size: 22px;
+            margin-top: 5px;
+            color: #dbeafe;
+        }
+
+        .weather-icon {
+            font-size: 70px;
+            margin-bottom: 10px;
+        }
+
+        /* STATS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.08);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .stat-title {
+            color: #cbd5e1;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        /* FORECAST */
+
+        .section-title {
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .forecast {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+        }
+
+        .forecast-card {
+            text-align: center;
+            background: rgba(255,255,255,0.08);
+            border-radius: 15px;
+            padding: 18px 10px;
+        }
+
+        .forecast-day {
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .forecast-icon {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .forecast-temp {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .forecast-low {
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        /* HOURLY */
+
+        .hourly {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            padding-bottom: 5px;
+        }
+
+        .hour {
+            min-width: 100px;
+            text-align: center;
+            background: rgba(255,255,255,0.08);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .hour-time {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .hour-icon {
+            font-size: 30px;
+            margin: 10px 0;
+        }
+
+        .hour-temp {
+            font-weight: bold;
+        }
+
+        /* LOADING */
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            font-size: 18px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 800px) {
+            body {
+                padding: 15px;
+            }
+
+            header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 20px;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .main-weather {
+                grid-template-columns: 1fr;
+            }
+
+            .forecast {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div class="logo">Weather<span>Dash</span></div>
+
+        <div class="search-box">
+            <input
+                type="text"
+                id="cityInput"
+                placeholder="Search city..."
+            >
+            <button onclick="searchWeather()">Search</button>
+        </div>
+    </header>
+
+    <div id="loading" class="loading">
+        Loading weather...
+    </div>
+
+    <main id="weatherContent" style="display:none;">
+
+        <!-- CURRENT WEATHER -->
+
+        <div class="main-weather">
+
+            <div class="card">
+
+                <div class="location" id="location">
+                    Lagos, Nigeria
+                </div>
+
+                <div class="date" id="date"></div>
+
+                <div class="weather-icon" id="currentIcon">
+                    ☀️
+                </div>
+
+                <div class="temperature">
+                    <span id="temperature">--</span>°C
+                </div>
+
+                <div class="condition" id="condition">
+                    Loading...
+                </div>
+
+            </div>
+
+            <!-- WEATHER STATS -->
+
+            <div class="card">
+
+                <div class="section-title">
+                    Weather Details
+                </div>
+
+                <div class="stats">
+
+                    <div class="stat">
+                        <div class="stat-title">
+                            Feels Like
+                        </div>
+                        <div class="stat-value">
+                            <span id="feels">--</span>°C
+                        </div>
+                    </div>
+
+                    <div class="stat">
+                        <div class="stat-title">
+                            Humidity
+                        </div>
+                        <div class="stat-value">
+                            <span id="humidity">--</span>%
+                        </div>
+                    </div>
+
+                    <div class="stat">
+                        <div class="stat-title">
+                            Wind Speed
+                        </div>
+                        <div class="stat-value">
+                            <span id="wind">--</span> km/h
+                        </div>
+                    </div>
+
+                    <div class="stat">
+                        <div class="stat-title">
+                            Rain Chance
+                        </div>
+                        <div class="stat-value">
+                            <span id="rain">--</span>%
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 7 DAY FORECAST -->
+
+        <div class="card">
+
+            <div class="section-title">
+                7-Day Forecast
+            </div>
+
+            <div class="forecast" id="forecast"></div>
+
+        </div>
+
+
+        <!-- HOURLY FORECAST -->
+
+        <br>
+
+        <div class="card">
+
+            <div class="section-title">
+                Today's Forecast
+            </div>
+
+            <div class="hourly" id="hourly"></div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    const weatherCodes = {
+
+        0: ["Clear Sky", "☀️"],
+        1: ["Mainly Clear", "🌤️"],
+        2: ["Partly Cloudy", "⛅"],
+        3: ["Overcast", "☁️"],
+
+        45: ["Fog", "🌫️"],
+        48: ["Rime Fog", "🌫️"],
+
+        51: ["Light Drizzle", "🌦️"],
+        53: ["Drizzle", "🌦️"],
+        55: ["Heavy Drizzle", "🌧️"],
+
+        61: ["Light Rain", "🌧️"],
+        63: ["Rain", "🌧️"],
+        65: ["Heavy Rain", "🌧️"],
+
+        71: ["Light Snow", "🌨️"],
+        73: ["Snow", "❄️"],
+        75: ["Heavy Snow", "❄️"],
+
+        80: ["Rain Showers", "🌦️"],
+        81: ["Rain Showers", "🌧️"],
+        82: ["Heavy Showers", "⛈️"],
+
+        95: ["Thunderstorm", "⛈️"],
+        96: ["Thunderstorm + Hail", "⛈️"],
+        99: ["Thunderstorm + Hail", "⛈️"]
+    };
+
+
+    // GET WEATHER
+
+    async function getWeather(latitude, longitude, cityName) {
+
+        try {
+
+            document.getElementById("loading").style.display = "block";
+            document.getElementById("weatherContent").style.display = "none";
+
+            const url =
+                `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
+                `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
+                `&hourly=temperature_2m,weather_code,precipitation_probability` +
+                `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
+                `&timezone=auto`;
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error("Weather request failed");
+            }
+
+            const data = await response.json();
+
+            displayWeather(data, cityName);
+
+        } catch (error) {
+
+            alert("Could not load weather data.");
+
+            console.error(error);
+
+        }
+
+    }
+
+
+    // DISPLAY WEATHER
+
+    function displayWeather(data, cityName) {
+
+        const current = data.current;
+
+        const weather =
+            weatherCodes[current.weather_code] ||
+            ["Unknown", "🌡️"];
+
+        document.getElementById("location").textContent =
+            cityName;
+
+        document.getElementById("date").textContent =
+            new Date().toLocaleDateString(
+                "en-US",
+                {
+                    weekday: "long",
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric"
+                }
+            );
+
+        document.getElementById("currentIcon").textContent =
+            weather[1];
+
+        document.getElementById("temperature").textContent =
+            Math.round(current.temperature_2m);
+
+        document.getElementById("condition").textContent =
+            weather[0];
+
+        document.getElementById("feels").textContent =
+            Math.round(current.apparent_temperature);
+
+        document.getElementById("humidity").textContent =
+            current.relative_humidity_2m;
+
+        document.getElementById("wind").textContent =
+            Math.round(current.wind_speed_10m);
+
+        document.getElementById("rain").textContent =
+            data.daily.precipitation_probability_max[0];
+
+        createForecast(data);
+
+        createHourly(data);
+
+        document.getElementById("loading").style.display = "none";
+
+        document.getElementById("weatherContent").style.display = "block";
+    }
+
+
+    // 7 DAY FORECAST
+
+    function createForecast(data) {
+
+        const container =
+            document.getElementById("forecast");
+
+        container.innerHTML = "";
+
+        for (let i = 0; i < 7; i++) {
+
+            const date =
+                new Date(data.daily.time[i]);
+
+            const day =
+                date.toLocaleDateString(
+                    "en-US",
+                    { weekday: "short" }
+                );
+
+            const code =
+                data.daily.weather_code[i];
+
+            const weather =
+                weatherCodes[code] ||
+                ["Unknown", "🌡️"];
+
+            const max =
+                Math.round(
+                    data.daily.temperature_2m_max[i]
+                );
+
+            const min =
+                Math.round(
+                    data.daily.temperature_2m_min[i]
+                );
+
+            container.innerHTML += `
+
+                <div class="forecast-card">
+
+                    <div class="forecast-day">
+                        ${day}
+                    </div>
+
+                    <div class="forecast-icon">
+                        ${weather[1]}
+                    </div>
+
+                    <div class="forecast-temp">
+                        ${max}°C
+                    </div>
+
+                    <div class="forecast-low">
+                        ${min}°C
+                    </div>
+
+                </div>
+
+            `;
+        }
+    }
+
+
+    // HOURLY FORECAST
+
+    function createHourly(data) {
+
+        const container =
+            document.getElementById("hourly");
+
+        container.innerHTML = "";
+
+        const currentHour =
+            new Date().getHours();
+
+        for (
+            let i = currentHour;
+            i < currentHour + 12 && i < data.hourly.time.length;
+            i++
+        ) {
+
+            const date =
+                new Date(data.hourly.time[i]);
+
+            const time =
+                date.toLocaleTimeString(
+                    "en-US",
+                    {
+                        hour: "numeric",
+                        minute: "2-digit"
+                    }
+                );
+
+            const code =
+                data.hourly.weather_code[i];
+
+            const weather =
+                weatherCodes[code] ||
+                ["Unknown", "🌡️"];
+
+            const temp =
+                Math.round(
+                    data.hourly.temperature_2m[i]
+                );
+
+            container.innerHTML += `
+
+                <div class="hour">
+
+                    <div class="hour-time">
+                        ${time}
+                    </div>
+
+                    <div class="hour-icon">
+                        ${weather[1]}
+                    </div>
+
+                    <div class="hour-temp">
+                        ${temp}°C
+                    </div>
+
+                </div>
+
+            `;
+        }
+    }
+
+
+    // SEARCH CITY
+
+    async function searchWeather() {
+
+        const city =
+            document
+                .getElementById("cityInput")
+                .value
+                .trim();
+
+        if (!city) {
+
+            alert("Enter a city name.");
+
+            return;
+        }
+
+        try {
+
+            document.getElementById("loading").textContent =
+                "Finding city...";
+
+            document.getElementById("loading").style.display =
+                "block";
+
+            document.getElementById("weatherContent").style.display =
+                "none";
+
+
+            const response =
+                await fetch(
+                    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!data.results || data.results.length === 0) {
+
+                alert("City not found.");
+
+                document.getElementById("loading").style.display =
+                    "none";
+
+                return;
+            }
+
+
+            const result =
+                data.results[0];
+
+
+            document.getElementById("loading").textContent =
+                "Loading weather...";
+
+
+            getWeather(
+                result.latitude,
+                result.longitude,
+                `${result.name}, ${result.country}`
+            );
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Something went wrong.");
+
+        }
+
+    }
+
+
+    // ENTER KEY SEARCH
+
+    document
+        .getElementById("cityInput")
+        .addEventListener(
+            "keypress",
+            function(event) {
+
+                if (event.key === "Enter") {
+
+                    searchWeather();
+
+                }
+
+            }
+        );
+
+
+    // DEFAULT LOCATION: LAGOS
+
+    getWeather(
+        6.5244,
+        3.3792,
+        "Lagos, Nigeria"
+    );
+
+</script>
+
+</body>
+</html>
